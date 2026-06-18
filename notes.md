@@ -1,5 +1,5 @@
 Objectif principal :
-reproduire fidèlement le comportement de trading de Polymarket, pas seulement l’interface. Le simulateur doit donner l’impression d’utiliser la vraie plateforme, avec les mêmes notions de prix-probabilité, carnet d’ordres, ordres limités, statuts d’exécution, PnL, résolution et historique.
+reproduire fidèlement le comportement de trading de Polymarket, pas seulement l’interface. Le simulateur doit donner l’impression d’utiliser la vraie plateforme, avec les mêmes notions de prix-probabilité, carnet d’ordres, ordres limités, statuts d’exécution, PnL, résolution et historique. Voici mes idées, ajoute tout ce qui te parait pertinent et que j'aurais oublié de mentionner.
 
 Polymarket CLOB API (vrais marchés + carnet d'ordres réel)
 On récupère les vrais markets UP/DOWN de Polymarket via l'API CLOB (orderbook, trades, prix mid/last, volume). Plus fidèle, mais les marchés disponibles dépendent de ce que Polymarket liste réellement.
@@ -44,6 +44,7 @@ Contraintes UI :
 - Crée une page Portfolio avec positions ouvertes, positions fermées, PnL réalisé / non réalisé, valeur totale, ordres ouverts, historique des trades et marchés redeemable.
 - Crée un panneau d’activité live qui reflète les fills et les mises à jour de carnet en temps réel.
 - L’interface doit être très proche d’un terminal de trading sobre, dense, rapide, et optimisée pour l’usage mobile et desktop.
+- Attention, quand on ouvre un marché en cours: il faut afficher correctement le prix (même passé) + target, etc. afin que l'utilisateur comprenne bien l'évolution du marché, la target, l'état, etc.
 
 Contraintes techniques :
 - Sépare clairement ingestion des données, moteur de matching, portefeuille, résolution, et couche UI.

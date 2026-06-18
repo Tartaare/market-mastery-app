@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PmMarketConditionIdRouteImport } from './routes/pm-market.$conditionId'
 import { Route as MarketIdRouteImport } from './routes/market.$id'
 
 const PortfolioRoute = PortfolioRouteImport.update({
@@ -29,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PmMarketConditionIdRoute = PmMarketConditionIdRouteImport.update({
+  id: '/pm-market/$conditionId',
+  path: '/pm-market/$conditionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketIdRoute = MarketIdRouteImport.update({
   id: '/market/$id',
   path: '/market/$id',
@@ -40,12 +46,14 @@ export interface FileRoutesByFullPath {
   '/activity': typeof ActivityRoute
   '/portfolio': typeof PortfolioRoute
   '/market/$id': typeof MarketIdRoute
+  '/pm-market/$conditionId': typeof PmMarketConditionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
   '/portfolio': typeof PortfolioRoute
   '/market/$id': typeof MarketIdRoute
+  '/pm-market/$conditionId': typeof PmMarketConditionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,30 @@ export interface FileRoutesById {
   '/activity': typeof ActivityRoute
   '/portfolio': typeof PortfolioRoute
   '/market/$id': typeof MarketIdRoute
+  '/pm-market/$conditionId': typeof PmMarketConditionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/activity' | '/portfolio' | '/market/$id'
+  fullPaths:
+    | '/'
+    | '/activity'
+    | '/portfolio'
+    | '/market/$id'
+    | '/pm-market/$conditionId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/activity' | '/portfolio' | '/market/$id'
-  id: '__root__' | '/' | '/activity' | '/portfolio' | '/market/$id'
+  to:
+    | '/'
+    | '/activity'
+    | '/portfolio'
+    | '/market/$id'
+    | '/pm-market/$conditionId'
+  id:
+    | '__root__'
+    | '/'
+    | '/activity'
+    | '/portfolio'
+    | '/market/$id'
+    | '/pm-market/$conditionId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +92,7 @@ export interface RootRouteChildren {
   ActivityRoute: typeof ActivityRoute
   PortfolioRoute: typeof PortfolioRoute
   MarketIdRoute: typeof MarketIdRoute
+  PmMarketConditionIdRoute: typeof PmMarketConditionIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -92,6 +118,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pm-market/$conditionId': {
+      id: '/pm-market/$conditionId'
+      path: '/pm-market/$conditionId'
+      fullPath: '/pm-market/$conditionId'
+      preLoaderRoute: typeof PmMarketConditionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/market/$id': {
       id: '/market/$id'
       path: '/market/$id'
@@ -107,6 +140,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActivityRoute: ActivityRoute,
   PortfolioRoute: PortfolioRoute,
   MarketIdRoute: MarketIdRoute,
+  PmMarketConditionIdRoute: PmMarketConditionIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

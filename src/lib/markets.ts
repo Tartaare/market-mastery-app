@@ -1,7 +1,7 @@
 // Market types and pricing logic for paper-trading Polymarket UP/DOWN markets.
 
 export type Asset = "BTC" | "ETH" | "SOL" | "XRP";
-export type DurationKey = "5m" | "1h" | "1d";
+export type DurationKey = "5m" | "15m" | "1h" | "1d";
 
 export interface AssetMeta {
   symbol: Asset;
@@ -22,6 +22,7 @@ export const ASSETS: Record<Asset, AssetMeta> = {
 
 export const DURATIONS: Record<DurationKey, { ms: number; label: string }> = {
   "5m": { ms: 5 * 60_000, label: "5 min" },
+  "15m": { ms: 15 * 60_000, label: "15 min" },
   "1h": { ms: 60 * 60_000, label: "1 hour" },
   "1d": { ms: 24 * 60 * 60_000, label: "1 day" },
 };
@@ -101,7 +102,7 @@ export function generateActiveMarkets(now: number, assets: Asset[] = ["BTC", "ET
 }
 
 export function parseMarketId(id: string): { asset: Asset; duration: DurationKey; startMs: number } | null {
-  const m = id.match(/^([A-Z]+)-(5m|1h|1d)-(\d+)$/);
+  const m = id.match(/^([A-Z]+)-(5m|15m|1h|1d)-(\d+)$/);
   if (!m) return null;
   return { asset: m[1] as Asset, duration: m[2] as DurationKey, startMs: parseInt(m[3], 10) };
 }
