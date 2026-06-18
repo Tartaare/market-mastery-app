@@ -10,10 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
+import { Route as LabRouteImport } from './routes/lab'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as MarketIdRouteImport } from './routes/market.$id'
 import { Route as MSlugRouteImport } from './routes/m.$slug'
 import { Route as ApiPublicPolyMarketsRouteImport } from './routes/api/public/poly.markets'
 import { Route as ApiPublicPolyHistoryRouteImport } from './routes/api/public/poly.history'
@@ -23,6 +23,11 @@ import { Route as ApiPublicBinanceKlinesRouteImport } from './routes/api/public/
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
   path: '/portfolio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabRoute = LabRouteImport.update({
+  id: '/lab',
+  path: '/lab',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HistoryRoute = HistoryRouteImport.update({
@@ -38,11 +43,6 @@ const ActivityRoute = ActivityRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MarketIdRoute = MarketIdRouteImport.update({
-  id: '/market/$id',
-  path: '/market/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MSlugRoute = MSlugRouteImport.update({
@@ -75,9 +75,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
   '/history': typeof HistoryRoute
+  '/lab': typeof LabRoute
   '/portfolio': typeof PortfolioRoute
   '/m/$slug': typeof MSlugRoute
-  '/market/$id': typeof MarketIdRoute
   '/api/public/binance/klines': typeof ApiPublicBinanceKlinesRoute
   '/api/public/poly/book': typeof ApiPublicPolyBookRoute
   '/api/public/poly/history': typeof ApiPublicPolyHistoryRoute
@@ -87,9 +87,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
   '/history': typeof HistoryRoute
+  '/lab': typeof LabRoute
   '/portfolio': typeof PortfolioRoute
   '/m/$slug': typeof MSlugRoute
-  '/market/$id': typeof MarketIdRoute
   '/api/public/binance/klines': typeof ApiPublicBinanceKlinesRoute
   '/api/public/poly/book': typeof ApiPublicPolyBookRoute
   '/api/public/poly/history': typeof ApiPublicPolyHistoryRoute
@@ -100,9 +100,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
   '/history': typeof HistoryRoute
+  '/lab': typeof LabRoute
   '/portfolio': typeof PortfolioRoute
   '/m/$slug': typeof MSlugRoute
-  '/market/$id': typeof MarketIdRoute
   '/api/public/binance/klines': typeof ApiPublicBinanceKlinesRoute
   '/api/public/poly/book': typeof ApiPublicPolyBookRoute
   '/api/public/poly/history': typeof ApiPublicPolyHistoryRoute
@@ -114,9 +114,9 @@ export interface FileRouteTypes {
     | '/'
     | '/activity'
     | '/history'
+    | '/lab'
     | '/portfolio'
     | '/m/$slug'
-    | '/market/$id'
     | '/api/public/binance/klines'
     | '/api/public/poly/book'
     | '/api/public/poly/history'
@@ -126,9 +126,9 @@ export interface FileRouteTypes {
     | '/'
     | '/activity'
     | '/history'
+    | '/lab'
     | '/portfolio'
     | '/m/$slug'
-    | '/market/$id'
     | '/api/public/binance/klines'
     | '/api/public/poly/book'
     | '/api/public/poly/history'
@@ -138,9 +138,9 @@ export interface FileRouteTypes {
     | '/'
     | '/activity'
     | '/history'
+    | '/lab'
     | '/portfolio'
     | '/m/$slug'
-    | '/market/$id'
     | '/api/public/binance/klines'
     | '/api/public/poly/book'
     | '/api/public/poly/history'
@@ -151,9 +151,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivityRoute: typeof ActivityRoute
   HistoryRoute: typeof HistoryRoute
+  LabRoute: typeof LabRoute
   PortfolioRoute: typeof PortfolioRoute
   MSlugRoute: typeof MSlugRoute
-  MarketIdRoute: typeof MarketIdRoute
   ApiPublicBinanceKlinesRoute: typeof ApiPublicBinanceKlinesRoute
   ApiPublicPolyBookRoute: typeof ApiPublicPolyBookRoute
   ApiPublicPolyHistoryRoute: typeof ApiPublicPolyHistoryRoute
@@ -167,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/portfolio'
       fullPath: '/portfolio'
       preLoaderRoute: typeof PortfolioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab': {
+      id: '/lab'
+      path: '/lab'
+      fullPath: '/lab'
+      preLoaderRoute: typeof LabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/history': {
@@ -188,13 +195,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/market/$id': {
-      id: '/market/$id'
-      path: '/market/$id'
-      fullPath: '/market/$id'
-      preLoaderRoute: typeof MarketIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/m/$slug': {
@@ -239,9 +239,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivityRoute: ActivityRoute,
   HistoryRoute: HistoryRoute,
+  LabRoute: LabRoute,
   PortfolioRoute: PortfolioRoute,
   MSlugRoute: MSlugRoute,
-  MarketIdRoute: MarketIdRoute,
   ApiPublicBinanceKlinesRoute: ApiPublicBinanceKlinesRoute,
   ApiPublicPolyBookRoute: ApiPublicPolyBookRoute,
   ApiPublicPolyHistoryRoute: ApiPublicPolyHistoryRoute,
@@ -250,3 +250,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
