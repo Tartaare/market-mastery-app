@@ -1,78 +1,73 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { formatUsd, useStore } from "@/lib/store";
-import { ASSETS, DURATIONS, formatPrice } from "@/lib/markets";
+import { useTrading, formatUsdc, formatCents } from "@/lib/trading-store";
 
 export const Route = createFileRoute("/activity")({
-  head: () => ({ meta: [{ title: "Activity — PolyPaper" }] }),
   component: ActivityPage,
+  head: () => ({ meta: [
+    { title: "Activity — PolyPaper" },
+    { name: "description", content: "Full log of fills, orders, alerts and settlements." },
+  ]}),
 });
 
 function ActivityPage() {
-  const { state } = useStore();
-  const all = [
-    ...state.positions.map((p) => ({ kind: "open" as const, ts: p.createdAt, p })),
-    ...state.history.map((t) => ({ kind: "settled" as const, ts: t.resolvedAt, t })),
-  ].sort((a, b) => b.ts - a.ts);
-
+  const { state } = useTrading();
   return (
-    <main className="mx-auto max-w-4xl px-4 py-6">
-      <h1 className="mb-1 text-2xl font-bold sm:text-3xl">Activity</h1>
-      <p className="mb-6 text-sm text-muted-foreground">All your trades and settlements.</p>
-
-      {all.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-card/50 p-10 text-center text-sm text-muted-foreground">
-          No activity yet. <Link to="/" className="text-primary hover:underline">Start trading →</Link>
-        </div>
-      ) : (
-        <ul className="space-y-2">
-          {all.map((row) => {
-            if (row.kind === "open") {
-              const p = row.p;
-              const meta = ASSETS[p.asset];
-              return (
-                <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
-                  <div className="flex items-center gap-3">
-                    <span className="h-8 w-8 rounded-md text-center text-xs font-bold leading-8 text-white" style={{ background: meta.color }}>{p.asset[0]}</span>
-                    <div>
-                      <div className="text-sm font-semibold">
-                        Bought <span className={p.side === "UP" ? "text-[color:var(--up)]" : "text-[color:var(--down)]"}>{p.side}</span> · {p.asset} {DURATIONS[p.duration].label}
+    <main className="mx-auto max-w-7xl px-4 py-6">
+      <h1 className="mb-3 text-2xl font-bold tracking-tight">Activity</h1>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section>
+          <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Fills ({state.fills.length})</h2>
+          <div className="rounded border border-border bg-card">
+            {state.fills.length === 0 ? (
+              <div className="p-4 text-center text-sm text-muted-foreground">No fills yet.</div>
+            ) : (
+              <ul className="divide-y divide-border max-h-[70vh] overflow-auto">
+                {state.fills.map((f) => (
+                  <li key={f.id} className="grid grid-cols-[1fr_auto] gap-3 p-3 text-xs">
+                    <div className="min-w-0">
+                      <Link to="/m/$slug" params={{ slug: state.positions.find((p) => p.marketId === f.marketId)?.marketSlug ?? "" }} className="line-clamp-1 font-medium hover:text-primary">{f.marketQuestion}</Link>
+                      <div className="text-[10px] text-muted-foreground">{new Date(f.ts).toLocaleString()} {f.botId && <span className="ml-1 rounded bg-primary/20 px-1 text-primary">bot</span>}</div>
+                    </div>
+                    <div className="text-right">
+                      <div className={`font-medium ${f.side === "buy" ? "text-emerald-400" : "text-rose-400"}`}>{f.side.toUpperCase()} {f.outcome}</div>
+                      <div className="num text-[11px] text-muted-foreground">{f.shares.toFixed(2)} @ {formatCents(f.price)} · {formatUsdc(f.usdc)}</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+        <section>
+          <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Orders ({state.orders.length})</h2>
+          <div className="rounded border border-border bg-card">
+            {state.orders.length === 0 ? (
+              <div className="p-4 text-center text-sm text-muted-foreground">No orders yet.</div>
+            ) : (
+              <ul className="divide-y divide-border max-h-[70vh] overflow-auto">
+                {state.orders.map((o) => (
+                  <li key={o.id} className="grid grid-cols-[1fr_auto] gap-3 p-3 text-xs">
+                    <div className="min-w-0">
+                      <div className="line-clamp-1 font-medium">{o.marketQuestion}</div>
+                      <div className="text-[10px] text-muted-foreground">
+                        {new Date(o.createdAt).toLocaleString()} · <span className="uppercase">{o.type}</span> · <span className={o.side === "buy" ? "text-emerald-400" : "text-rose-400"}>{o.side} {o.outcome}</span>
                       </div>
-                      <div className="num text-xs text-muted-foreground">
-                        {p.shares.toFixed(2)} shares @ {p.avgPriceCents}¢ · {new Date(p.createdAt).toLocaleString()}
+                    </div>
+                    <div className="text-right">
+                      <div className={`font-medium ${o.status === "filled" ? "text-emerald-400" : o.status === "cancelled" || o.status === "rejected" ? "text-rose-400" : "text-amber-400"}`}>
+                        {o.status}
+                      </div>
+                      <div className="num text-[11px] text-muted-foreground">
+                        {o.filledShares.toFixed(1)}/{o.sizeShares.toFixed(1)} @ {formatCents(o.avgFillPrice || o.limitPrice || o.stopPrice || 0)}
                       </div>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-[10px] uppercase text-muted-foreground">Cost</div>
-                    <div className="num font-semibold">{formatUsd(p.costCents)}</div>
-                  </div>
-                </li>
-              );
-            }
-            const t = row.t;
-            const meta = ASSETS[t.asset];
-            const won = t.pnlCents > 0;
-            return (
-              <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
-                <div className="flex items-center gap-3">
-                  <span className="h-8 w-8 rounded-md text-center text-xs font-bold leading-8 text-white" style={{ background: meta.color }}>{t.asset[0]}</span>
-                  <div>
-                    <div className="text-sm font-semibold">
-                      {won ? "Won" : "Lost"} <span className={t.side === "UP" ? "text-[color:var(--up)]" : "text-[color:var(--down)]"}>{t.side}</span> · {t.asset} {DURATIONS[t.duration].label}
-                    </div>
-                    <div className="num text-xs text-muted-foreground">
-                      Final ${formatPrice(t.finalPrice)} vs target ${formatPrice(t.priceToBeat)} · {new Date(t.resolvedAt).toLocaleString()}
-                    </div>
-                  </div>
-                </div>
-                <div className={`num text-right font-bold ${won ? "text-[color:var(--up)]" : "text-[color:var(--down)]"}`}>
-                  {won ? "+" : ""}{formatUsd(t.pnlCents)}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

@@ -12,7 +12,7 @@ import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { PaperTradingProvider } from "../lib/store";
+import { TradingProvider } from "../lib/trading-store";
 import { Header } from "../components/Header";
 
 function NotFoundComponent() {
@@ -90,13 +90,13 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <PaperTradingProvider>
+      <TradingProvider>
         <div className="min-h-screen bg-background text-foreground">
           <Header />
           <Outlet />
         </div>
         <Toaster theme="dark" position="top-right" richColors />
-      </PaperTradingProvider>
+      </TradingProvider>
     </QueryClientProvider>
   );
 }
